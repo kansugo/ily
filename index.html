@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You, My Love 💖</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Comfortaa:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Quicksand', sans-serif;
+        overflow-x: hidden;
+        background: linear-gradient(135deg, #F4E7C1, #F7C6D0, #C8E6C9, #B3E5FC);
+        background-size: 400% 400%;
+        animation: bgShift 14s ease-in-out infinite;
+        position: relative;
+    }
+
+    @keyframes bgShift {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    /* LOADING SCREEN */
+    #loader {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 3000;
+        animation: fadeLoader 1.4s forwards;
+    }
+
+    .loader-heart {
+        font-size: 3rem;
+        animation: spin 1.4s infinite linear;
+    }
+
+    @keyframes fadeLoader {
+        0% { opacity: 1; }
+        70% { opacity: 1; }
+        100% { opacity: 0; visibility: hidden; }
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* INTRO MESSAGE */
+    #introText {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        z-index: 2500;
+        background: rgba(255, 255, 255, 0.85);
+        font-size: 2rem;
+        font-family: 'Comfortaa', cursive;
+        animation: introFade 3.5s forwards 1.4s;
+    }
+
+    @keyframes introFade {
+        0% { opacity: 0; }
+        20% { opacity: 1; }
+        80% { opacity: 1; }
+        100% { opacity: 0; visibility: hidden; }
+    }
+
+    /* PAGE SETTINGS */
+    .page {
+        min-height: 100vh;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease;
+    }
+
+    .page.active {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* BUTTON */
+    .btn {
+        background: #F7A9C4;
+        padding: 12px 24px;
+        border-radius: 25px;
+        border: none;
+        color: white;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 2.5rem;
+    }
+
+    .btn:hover {
+        background: #F48FB1;
+        transform: scale(1.05);
+    }
+
+    /* Envelope */
+    .envelope {
+        width: 160px;
+        height: 110px;
+        background: #ffffff;
+        border: 2px solid #F48FB1;
+        border-radius: 10px;
+        position: relative;
+        cursor: pointer;
+        margin-top: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+    }
+
+    .envelope:before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0;
+        width: 0; height: 0;
+        border-left: 80px solid transparent;
+        border-right: 80px solid transparent;
+        border-top: 55px solid #F48FB1;
+    }
+
+    .letter-content {
+        display: none;
+        background: white;
+        padding: 1.5rem;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 450px;
+        margin-top: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .letter-content.show { display: block; }
+
+    /* Pendants */
+    .pendants-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .pendant {
+        background: white;
+        padding: 1.3rem;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .pendant:hover {
+        transform: translateY(-8px) scale(1.07);
+    }
+
+    /* Modal */
+    .modal {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.65);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 999;
+        transition: 0.3s;
+    }
+
+    .modal.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 20px;
+        width: 85%;
+        max-width: 380px;
+        text-align: center;
+        font-family: 'Comfortaa', cursive;
+    }
+
+    /* Final Page Heart */
+    .big-heart {
+        font-size: 5.5rem;
+        margin-top: 1.5rem;
+        cursor: pointer;
+        animation: softBeat 2.8s ease-in-out infinite;
+        text-shadow: 0 0 18px rgba(255, 105, 180, 0.6),
+                     0 0 30px rgba(255, 105, 180, 0.4);
+    }
+
+    @keyframes softBeat {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .bottom-text {
+        margin-top: 1rem;
+        font-size: 1.1rem;
+    }
+
+    /* Floating Bubbles */
+    .bubble {
+        position: fixed;
+        bottom: -100px;
+        width: 20px;
+        height: 20px;
+        background: radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+        border-radius: 50%;
+        animation: rise 12s linear infinite;
+        opacity: 0.7;
+        z-index: 1;
+    }
+
+    @keyframes rise {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(-130vh) scale(1.5); opacity: 0; }
+    }
+
+    /* Music Toggle */
+    #musicBtn {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        background: white;
+        padding: 8px 12px;
+        border-radius: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        cursor: pointer;
+        z-index: 200;
+    }
+
+    /* Spark particles */
+    .spark {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        background: radial-gradient(circle, #ff88bb, transparent);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: sparkAnim 1s ease-out forwards;
+        z-index: 4000;
+    }
+
+    @keyframes sparkAnim {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(3); opacity: 0; }
+    }
+
+    </style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="loader-heart">💖</div>
+</div>
+
+<!-- INTRO MESSAGE -->
+<div id="introText">Hi love…</div>
+
+<!-- MUSIC BUTTON -->
+<div id="musicBtn" onclick="toggleMusic()">🎵</div>
+
+<audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+    <h1 style="font-family: 'Comfortaa', cursive; margin-bottom: 2.5rem;">
+        For You, My Love 💖
+    </h1>
+
+    <button class="btn" onclick="goToPage(2)">Start →</button>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+    <h2>Chapter 1 — A Letter</h2>
+
+    <div class="envelope" onclick="openLetter()"></div>
+
+    <div class="letter-content" id="letter">
+        <p>Read the letter that I gave you.</p>
+    </div>
+
+    <button class="btn" onclick="goToPage(3)">Next →</button>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+    <h2>Chapter 2 — Little Gifts</h2>
+
+    <div class="pendants-grid">
+        <div class="pendant" onclick="showPendant(0)">❤️<br>Heart</div>
+        <div class="pendant" onclick="showPendant(1)">⭐<br>Star</div>
+        <div class="pendant" onclick="showPendant(2)">🌙<br>Moon</div>
+        <div class="pendant" onclick="showPendant(3)">💗<br>Little Heart</div>
+        <div class="pendant" onclick="showPendant(4)">⚪<br>Pearl</div>
+        <div class="pendant" onclick="showPendant(5)">🦋<br>Butterfly</div>
+    </div>
+
+    <button class="btn" onclick="goToPage(4)">Next →</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div id="modalIcon" style="font-size:3rem;"></div>
+        <h2 id="modalTitle"></h2>
+        <p id="modalText"></p>
+        <button class="close-modal" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+    <h2>Final Gift</h2>
+
+    <div style="font-size:6rem;">🎧</div>
+
+    <p style="margin-top: 1rem; font-size:1.2rem;">These are the OnePlus Buds 3.</p>
+
+    <button class="btn" onclick="goToPage(5)">Next →</button>
+</div>
+
+<!-- PAGE 5 -->
+<div class="page" id="page5">
+    <h2>These are all the gifts for you</h2>
+
+    <div class="big-heart" onclick="finalClick()">💖</div>
+    <div class="bottom-text">Click the heart</div>
+</div>
+
+<script>
+
+/* PAGE SWITCHING */
+function goToPage(num) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + num).classList.add('active');
+}
+
+/* LETTER */
+function openLetter() {
+    document.getElementById('letter').classList.add('show');
+}
+
+/* PENDANTS */
+const pendants = [
+    { icon:'❤️', title:'Heart', text:'A piece of my love.' },
+    { icon:'⭐', title:'Star', text:'You shine the brightest.' },
+    { icon:'🌙', title:'Moon', text:'Soft and calm like you.' },
+    { icon:'💗', title:'Little Heart', text:'A small reminder of you.' },
+    { icon:'⚪', title:'Pearl', text:'Simple and precious.' },
+    { icon:'🦋', title:'Butterfly', text:'For your free spirit.' }
+];
+
+function showPendant(i) {
+    document.getElementById('modalIcon').textContent = pendants[i].icon;
+    document.getElementById('modalTitle').textContent = pendants[i].title;
+    document.getElementById('modalText').textContent = pendants[i].text;
+    document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('modal').classList.remove('show');
+}
+
+/* MUSIC TOGGLE */
+const bgMusic = document.getElementById("bgMusic");
+let musicPlaying = false;
+
+function toggleMusic() {
+    if (!musicPlaying) {
+        bgMusic.play();
+        musicPlaying = true;
+    } else {
+        bgMusic.pause();
+        musicPlaying = false;
+    }
+}
+
+/* SPARK EFFECT FUNCTION */
+function createSpark(x, y) {
+    for (let i = 0; i < 18; i++) {
+        const spark = document.createElement("div");
+        spark.className = "spark";
+        spark.style.left = x + "px";
+        spark.style.top = y + "px";
+
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 1000);
+    }
+}
+
+/* CONFETTI + SPARKS ON FINAL CLICK */
+function finalClick(event) {
+
+    // open your link
+    window.open("https://drive.google.com/file/d/1wKp8CAmDppWtnvVeTY9iZAygx1nBQzsc/view?usp=drivesdk", "_blank");
+
+    // Sparks from heart center
+    const rect = event.target.getBoundingClientRect();
+    createSpark(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+    // Confetti burst
+    for (let i = 0; i < 60; i++) {
+        const conf = document.createElement("div");
+        conf.style.position = "fixed";
+        conf.style.width = "8px";
+        conf.style.height = "8px";
+        conf.style.background = `hsl(${Math.random() * 360}, 80%, 70%)`;
+        conf.style.left = Math.random() * 100 + "vw";
+        conf.style.top = "-10px";
+        conf.style.borderRadius = "3px";
+        conf.style.zIndex = "3000";
+        conf.style.animation = `fall ${2 + Math.random() * 3}s linear forwards`;
+
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 6000);
+    }
+}
+
+/* CONFETTI FALL ANIMATION */
+const style = document.createElement("style");
+style.innerHTML = `
+@keyframes fall {
+    0% { transform: translateY(0) rotate(0); }
+    100% { transform: translateY(120vh) rotate(720deg); opacity:0; }
+}`;
+document.head.appendChild(style);
+
+/* FLOATING BUBBLES */
+setInterval(() => {
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.style.left = Math.random() * 100 + "vw";
+    bubble.style.animationDuration = 8 + Math.random() * 6 + "s";
+    document.body.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 15000);
+}, 1500);
+
+</script>
+
+</body>
+</html>
